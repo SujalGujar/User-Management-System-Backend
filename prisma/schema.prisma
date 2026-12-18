@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  STAFF
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model User {
+  id        String     @id @default(uuid()) @db.Uuid
+  email     String     @unique
+  name      String
+  role        Role       @default(USER)
+  permissions String[]   @default([])
+  status      UserStatus @default(ACTIVE)
+  avatarUrl   String?
+  bio         String?
+  mobile      String?
+  username    String?
+  accountType String?
+  dob         String?
+  gender      String?
+  address     String?
+  city        String?
+  state       String?
+  country     String?
+  pincode     String?
+  createdAt   DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  auditLogs AuditLog[] @relation("ActorLogs")
+
+  @@index([email])
+  @@index([role, status])
+  @@map("users")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @db.Uuid
+  action    String
+  targetId  String?
+  ipAddress String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  actor User? @relation("ActorLogs", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+model Staff {
+  id          String     @id @default(uuid()) @db.Uuid
+  email       String     @unique
+  name        String
+  permissions String[]   @default([])
+  status      UserStatus @default(ACTIVE)
+  avatarUrl   String?
+  bio         String?
+  mobile      String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([email])
+  @@map("staff")
+}
